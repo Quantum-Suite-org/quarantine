@@ -1,0 +1,61 @@
+name: falcon-check
+
+# The GitHub check for Falcon Hub uploads. It runs on every upload branch. The job is named falcon-check, and Falcon reads
+# its result from the check run on the branch head. The job fails if Microsoft Security DevOps or CodeQL finds anything.
+# This repository is public, so GitHub Actions and code scanning are free here.
+on:
+  push:
+    branches: ["upload/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+
+concurrency:
+  group: falcon-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  falcon-check:
+    name: falcon-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the upload
+        uses: actions/checkout@v4
+
+      - name: Microsoft Security DevOps
+        id: msdo
+        uses: microsoft/security-devops-action@v1
+
+      - name: Fail on any Microsoft Security DevOps finding
+        if: always() && steps.msdo.outcome == 'success'
+        run: |
+          f="${{ steps.msdo.outputs.sarifFile }}"
+          if [ -z "$f" ] || [ ! -f "$f" ]; then echo "no SARIF report was produced"; exit 1; fi
+          n=$(jq '[.runs[]?.results[]?] | length' "$f")
+          echo "Microsoft Security DevOps findings: $n"
+          test "$n" -eq 0
+
+      - name: Initialize CodeQL
+        id: codeql_init
+        if: hashFiles('**/*.js', '**/*.mjs', '**/*.ts', '**/*.py') != ''
+        uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript, python
+
+      - name: Analyze with CodeQL
+        id: codeql_analyze
+        if: hashFiles('**/*.js', '**/*.mjs', '**/*.ts', '**/*.py') != ''
+        uses: github/codeql-action/analyze@v3
+
+      - name: Fail on any open CodeQL alert for this branch
+        if: steps.codeql_analyze.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh api "repos/${{ github.repository }}/code-scanning/alerts?ref=${{ github.ref }}&state=open" --jq 'length')
+          echo "CodeQL open alerts: $n"
+          test "$n" -eq 0
