@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "uid": "tester123.test",
+  "owner": "tester123",
+  "name": "test",
+  "kind": "local",
+  "title": "test",
+  "page": "https://ovrithen-hub-mcp.pages.dev/get/tester123/test",
+  "description": "test file editing mcp",
+  "version": "1.0.0",
+  "categories": [
+    "dev",
+    "files",
+    "test"
+  ],
+  "source": {
+    "type": "github",
+    "ref": "Ai-finder-for-api/local"
+  },
+  "verification": {
+    "method": null
+  },
+  "security": {
+    "scan": "pending"
+  },
+  "published_at": "2026-12-07T10:21:44.382Z",
+  "last_verified_at": "2026-12-07T10:21:47.402Z",
+  "status": "listed"
+}
