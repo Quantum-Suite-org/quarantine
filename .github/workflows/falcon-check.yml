@@ -41,14 +41,13 @@ jobs:
 
       - name: Initialize CodeQL
         id: codeql_init
-        if: hashFiles('**/*.js', '**/*.mjs', '**/*.ts', '**/*.py') != ''
+        if: hashFiles('**/*.js', '**/*.mjs', '**/*.cjs', '**/*.jsx', '**/*.ts', '**/*.tsx', '**/*.py', '**/*.java', '**/*.kt', '**/*.cs', '**/*.cpp', '**/*.cc', '**/*.c', '**/*.h', '**/*.hpp', '**/*.go', '**/*.rb', '**/*.swift', '**/*.yml', '**/*.yaml') != ''
         uses: github/codeql-action/init@v3
         with:
-          languages: javascript-typescript, python
 
       - name: Analyze with CodeQL
         id: codeql_analyze
-        if: hashFiles('**/*.js', '**/*.mjs', '**/*.ts', '**/*.py') != ''
+        if: hashFiles('**/*.js', '**/*.mjs', '**/*.cjs', '**/*.jsx', '**/*.ts', '**/*.tsx', '**/*.py', '**/*.java', '**/*.kt', '**/*.cs', '**/*.cpp', '**/*.cc', '**/*.c', '**/*.h', '**/*.hpp', '**/*.go', '**/*.rb', '**/*.swift', '**/*.yml', '**/*.yaml') != ''
         uses: github/codeql-action/analyze@v3
 
       - name: Fail on any open CodeQL alert for this branch
