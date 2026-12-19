@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "uid": "tester123.test-notes",
+  "owner": "tester123",
+  "name": "test-notes",
+  "kind": "local",
+  "title": "Test notes",
+  "page": "https://ovrithen-hub-mcp.pages.dev/get/tester123/test-notes",
+  "description": "A local test MCP server for the Ovrithen Hub upload check.",
+  "logo": null,
+  "version": "1.0.0",
+  "categories": [
+    "productivity"
+  ],
+  "source": {
+    "type": "github",
+    "ref": "ai-finder-for-api/test-notes"
+  },
+  "verification": {
+    "method": null
+  },
+  "security": {
+    "scan": "pending"
+  },
+  "published_at": "2026-12-19T15:32:21.164Z",
+  "last_verified_at": "2026-12-19T15:32:24.108Z",
+  "status": "listed"
+}
