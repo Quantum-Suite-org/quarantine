@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "uid": "tester123.e2e-notes",
+  "owner": "tester123",
+  "name": "e2e-notes",
+  "kind": "local",
+  "title": "E2E notes",
+  "page": "https://ovrithen-hub-mcp.pages.dev/get/tester123/e2e-notes",
+  "description": "A local test connector for the end-to-end upload check.",
+  "logo": null,
+  "version": "1.0.0",
+  "categories": [
+    "productivity"
+  ],
+  "source": {
+    "type": "upload"
+  },
+  "verification": {
+    "method": null
+  },
+  "security": {
+    "scan": "pending"
+  },
+  "published_at": "2026-12-19T09:35:49.867Z",
+  "last_verified_at": "2026-12-19T09:35:52.912Z",
+  "status": "listed"
+}
