@@ -21,7 +21,7 @@ jobs:
   falcon-check:
     name: falcon-check
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - name: Check out the upload
         uses: actions/checkout@v4
@@ -58,6 +58,14 @@ jobs:
           echo "CodeQL open alerts: $n"
           test "$n" -eq 0
 
+  connector-rules:
+    name: connector-rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the upload
+        uses: actions/checkout@v4
+
       - name: Check out qlint (private source; needs the QLINT_SOURCE_TOKEN secret)
         uses: actions/checkout@v4
         with:
@@ -77,7 +85,7 @@ jobs:
       - name: Lint every connector file with qlint
         run: |
           bin="$PWD/qlint-src/target/release/qlint"
-          mapfile -t files < <(find . -path ./qlint-src -prune -o -name 'falcon-connector-mcp-*.py' -print)
+          mapfile -t files < <(find . -path ./qlint-src -prune -o -name 'ovrithen-connector-mcp-*.py' -print)
           if [ ${#files[@]} -eq 0 ]; then echo "no connector file in this upload"; exit 0; fi
           for f in "${files[@]}"; do
             echo "qlint: $f"
