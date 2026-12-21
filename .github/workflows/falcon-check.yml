@@ -21,7 +21,7 @@ jobs:
   falcon-check:
     name: falcon-check
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Check out the upload
         uses: actions/checkout@v4
@@ -57,3 +57,29 @@ jobs:
           n=$(gh api "repos/${{ github.repository }}/code-scanning/alerts?ref=${{ github.ref }}&state=open" --jq 'length')
           echo "CodeQL open alerts: $n"
           test "$n" -eq 0
+
+      - name: Check out qlint (private source; needs the QLINT_SOURCE_TOKEN secret)
+        uses: actions/checkout@v4
+        with:
+          repository: Quantum-Suite-org/random-useful-stuff
+          token: ${{ secrets.QLINT_SOURCE_TOKEN }}
+          path: qlint-src
+
+      - name: Build qlint
+        run: cargo build --release -p qlint-cli --bin qlint --manifest-path qlint-src/Cargo.toml
+
+      - name: Get the connector rules
+        run: |
+          mkdir -p rules/falcon
+          curl -sfL -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/Quantum-Suite-org/ovrithen-user-content/contents/rules/connector.qlr" -o rules/falcon/connector.qlr
+          test -s rules/falcon/connector.qlr
+
+      - name: Lint every connector file with qlint
+        run: |
+          bin="$PWD/qlint-src/target/release/qlint"
+          mapfile -t files < <(find . -path ./qlint-src -prune -o -name 'falcon-connector-mcp-*.py' -print)
+          if [ ${#files[@]} -eq 0 ]; then echo "no connector file in this upload"; exit 0; fi
+          for f in "${files[@]}"; do
+            echo "qlint: $f"
+            "$bin" lint --no-builtin --rules rules/falcon/connector.qlr "$f"
+          done
