@@ -91,3 +91,13 @@ jobs:
             echo "qlint: $f"
             "$bin" lint --no-builtin --rules rules/falcon/connector.qlr "$f"
           done
+
+      - name: Check the connector works as an MCP server
+        run: |
+          curl -sfL -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/Quantum-Suite-org/ovrithen-user-content/contents/tools/connectivity_check.py" -o connectivity_check.py
+          test -s connectivity_check.py
+          mapfile -t files < <(find . -path ./qlint-src -prune -o -name 'ovrithen-connector-mcp-*.py' -print)
+          if [ ${#files[@]} -eq 0 ]; then echo "no connector file in this upload"; exit 0; fi
+          for f in "${files[@]}"; do
+            python3 connectivity_check.py "$f"
+          done
