@@ -92,12 +92,24 @@ jobs:
             "$bin" lint --no-builtin --rules rules/falcon/connector.qlr "$f"
           done
 
+      - name: Install the connector's own dependencies (python and npm) for the check
+        run: |
+          dep=$(find . -path ./qlint-src -prune -o -name 'dependencies.ovrithen-package' -print | head -n1)
+          python3 -m venv .depvenv
+          if [ -n "$dep" ]; then
+            mapfile -t pyp < <(python3 -c "import json,sys; d=json.load(open(sys.argv[1])); [print(p) for p in d.get('python',{}).get('packages',[])]" "$dep")
+            if [ ${#pyp[@]} -gt 0 ]; then .depvenv/bin/pip install "${pyp[@]}"; fi
+            mapfile -t npmp < <(python3 -c "import json,sys; d=json.load(open(sys.argv[1])); [print(p) for p in d.get('npm',{}).get('packages',[])]" "$dep")
+            if [ ${#npmp[@]} -gt 0 ]; then npm install --prefix .depvenv "${npmp[@]}"; fi
+          fi
       - name: Check the connector works as an MCP server
         run: |
+          PY=python3
+          if [ -x .depvenv/bin/python ]; then PY="$PWD/.depvenv/bin/python"; fi
           curl -sfL -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/Quantum-Suite-org/ovrithen-user-content/contents/tools/connectivity_check.py" -o connectivity_check.py
           test -s connectivity_check.py
           mapfile -t files < <(find . -path ./qlint-src -prune -o -name 'ovrithen-connector-mcp-*.py' -print)
           if [ ${#files[@]} -eq 0 ]; then echo "no connector file in this upload"; exit 0; fi
           for f in "${files[@]}"; do
-            python3 connectivity_check.py "$f"
+            "$PY" connectivity_check.py "$f"
           done
