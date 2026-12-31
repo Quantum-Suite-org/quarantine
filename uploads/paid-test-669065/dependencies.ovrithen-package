@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "paid": {
+    "buy_url": "https://ovrithen-hub-mcp.pages.dev/test-seller/",
+    "verify_url": "https://ovrithen-hub-mcp.pages.dev/api/test-seller/verify"
+  }
+}
