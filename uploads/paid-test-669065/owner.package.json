@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "uid": "tester123.paid-test",
+  "owner": "tester123",
+  "name": "paid-test",
+  "kind": "local",
+  "title": "Paid test",
+  "page": "https://ovrithen-hub-mcp.pages.dev/get/tester123/paid-test",
+  "description": "Temporary test package for entitlements and refunds. Not for real use.",
+  "logo": null,
+  "version": "1.0.0",
+  "categories": [],
+  "source": {
+    "type": "github",
+    "ref": "ai-finder-for-api/test-notes"
+  },
+  "verification": {
+    "method": null
+  },
+  "security": {
+    "scan": "pending"
+  },
+  "published_at": "2026-12-31T09:37:34.847Z",
+  "last_verified_at": "2026-12-31T09:37:37.414Z",
+  "status": "listed"
+}
