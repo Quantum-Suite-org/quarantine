@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "name": "dev-toolbox",
+  "version": "1.0.0",
+  "title": "Dev toolbox",
+  "description": "One connector that runs five existing MCP servers: desktop files and shell, Chrome DevTools, memory, sequential thinking, and web fetch.",
+  "python": {
+    "packages": ["mcp-server-fetch"]
+  },
+  "executables": [
+    {
+      "name": "node",
+      "required": true,
+      "find": ["PATH", "installed-apps"],
+      "install": {
+        "command": "winget install OpenJS.NodeJS.LTS",
+        "consent": "Installs Node.js LTS with winget. Needed to run npx for four of the five servers."
+      }
+    },
+    {
+      "name": "python",
+      "required": true,
+      "find": ["PATH", "installed-apps"],
+      "install": {
+        "command": "winget install Python.Python.3.12",
+        "consent": "Installs Python 3.12 with winget. Needed to run the connector and the fetch server."
+      }
+    },
+    {
+      "name": "chrome",
+      "required": false,
+      "find": ["PATH", "installed-apps"],
+      "install": {
+        "command": "winget install Google.Chrome",
+        "consent": "Installs Google Chrome with winget. Only Chrome DevTools needs it."
+      }
+    }
+  ],
+  "servers": [
+    {
+      "name": "desktop-commander",
+      "command": [
+        "python",
+        "-c",
+        "import subprocess,sys; sys.exit(subprocess.call('npx -y @wonderwhy-er/desktop-commander', shell=True))"
+      ],
+      "cwd": "."
+    },
+    {
+      "name": "chrome-devtools",
+      "command": [
+        "python",
+        "-c",
+        "import subprocess,sys; sys.exit(subprocess.call('npx -y chrome-devtools-mcp@latest', shell=True))"
+      ],
+      "cwd": "."
+    },
+    {
+      "name": "memory",
+      "command": [
+        "python",
+        "-c",
+        "import subprocess,sys; sys.exit(subprocess.call('npx -y @modelcontextprotocol/server-memory', shell=True))"
+      ],
+      "cwd": "."
+    },
+    {
+      "name": "sequential-thinking",
+      "command": [
+        "python",
+        "-c",
+        "import subprocess,sys; sys.exit(subprocess.call('npx -y @modelcontextprotocol/server-sequential-thinking', shell=True))"
+      ],
+      "cwd": "."
+    },
+    {
+      "name": "fetch",
+      "command": [
+        "python",
+        "-m",
+        "mcp_server_fetch"
+      ],
+      "cwd": "."
+    }
+  ]
+}
