@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "uid": "tester123.test-small",
+  "owner": "tester123",
+  "name": "test-small",
+  "kind": "local",
+  "title": "test-small",
+  "page": "https://ovrithen-hub-mcp.pages.dev/get/tester123/test-small",
+  "description": "small",
+  "logo": null,
+  "version": "1.0.0",
+  "categories": [
+    "test"
+  ],
+  "source": {
+    "type": "mcp-small",
+    "ref": "dev-toolbox@1.0.0"
+  },
+  "verification": {
+    "method": null
+  },
+  "security": {
+    "scan": "pending"
+  },
+  "published_at": "2027-01-01T12:26:37.386Z",
+  "last_verified_at": "2027-01-01T12:26:39.631Z",
+  "status": "listed"
+}
