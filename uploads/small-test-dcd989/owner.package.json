@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "uid": "tester123.small-test",
+  "owner": "tester123",
+  "name": "small-test",
+  "kind": "local",
+  "title": "small-test",
+  "page": "https://ovrithen-hub-mcp.pages.dev/get/tester123/small-test",
+  "description": "test",
+  "logo": null,
+  "version": "1.0.0",
+  "categories": [
+    "test"
+  ],
+  "source": {
+    "type": "upload"
+  },
+  "verification": {
+    "method": null
+  },
+  "security": {
+    "scan": "pending"
+  },
+  "published_at": "2027-01-01T12:07:12.579Z",
+  "last_verified_at": "2027-01-01T12:07:15.837Z",
+  "status": "listed"
+}
