@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "uid": "tester123.test-small",
+  "python": {
+    "packages": [
+      "mcp-server-fetch"
+    ]
+  },
+  "executables": [
+    {
+      "name": "node",
+      "required": true,
+      "find": [
+        "PATH",
+        "installed-apps"
+      ],
+      "install": {
+        "command": "winget install OpenJS.NodeJS.LTS",
+        "consent": "Installs Node.js LTS with winget. Needed to run npx for four of the five servers."
+      }
+    },
+    {
+      "name": "python",
+      "required": true,
+      "find": [
+        "PATH",
+        "installed-apps"
+      ],
+      "install": {
+        "command": "winget install Python.Python.3.12",
+        "consent": "Installs Python 3.12 with winget. Needed to run the connector and the fetch server."
+      }
+    },
+    {
+      "name": "chrome",
+      "required": false,
+      "find": [
+        "PATH",
+        "installed-apps"
+      ],
+      "install": {
+        "command": "winget install Google.Chrome",
+        "consent": "Installs Google Chrome with winget. Only Chrome DevTools needs it."
+      }
+    }
+  ]
+}
