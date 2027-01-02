@@ -25,8 +25,10 @@ class Child:
         self._lines = queue.Queue()
         self.proc = subprocess.Popen(
             command, cwd=str(cwd), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL, text=True, encoding="utf-8",
+            stderr=subprocess.PIPE, text=True, encoding="utf-8",
         )
+        self._err = []
+        threading.Thread(target=lambda: [self._err.append(l) for l in self.proc.stderr], daemon=True).start()
         threading.Thread(target=self._reader, daemon=True).start()
         self._request("initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
                                      "clientInfo": {"name": "mcp-small", "version": "1"}})
@@ -49,7 +51,7 @@ class Child:
             try:
                 line = self._lines.get(timeout=STARTUP_TIMEOUT if method == "initialize" else TIMEOUT)
             except queue.Empty:
-                raise RuntimeError(self.name + ": no answer to " + method + " within " + str(int(TIMEOUT)) + "s")
+                raise RuntimeError(self.name + ": no answer to " + method + " within " + str(int(STARTUP_TIMEOUT if method == "initialize" else TIMEOUT)) + "s; the server said: " + "".join(self._err[-20:])[-2000:])
             if line is None:
                 raise RuntimeError(self.name + " stopped")
             try:
