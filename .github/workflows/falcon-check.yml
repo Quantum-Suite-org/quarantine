@@ -108,9 +108,11 @@ jobs:
             if [ ${#npmp[@]} -gt 0 ]; then npm install --ignore-scripts --prefix .depvenv "${npmp[@]}"; fi
           fi
 
-      - name: Check the connector works as an MCP server
+      - name: Check the connector works as an MCP server (mcp-small: every server together)
         run: |
-          if find . -path ./qlint-src -prune -o -name mcp-small.json -print | grep -q .; then echo "mcp-small: connectivity is checked after the build"; exit 0; fi
+          # An mcp-small package is checked as a whole: the connector starts every server it names, and the check
+          # lists and calls their tools through the connector, the way a host would. The servers' dependencies were
+          # installed above; npx-started servers fetch their own packages on first run.
           PY=python
           if [ -x .depvenv/Scripts/python.exe ]; then PY="$PWD/.depvenv/Scripts/python.exe"; fi
           curl -sfL -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/Quantum-Suite-org/ovrithen-user-content/contents/tools/connectivity_check.py" -o connectivity_check.py
@@ -120,3 +122,4 @@ jobs:
           for f in "${files[@]}"; do
             "$PY" connectivity_check.py "$f"
           done
+
