@@ -53,7 +53,7 @@
       "command": [
         "python",
         "-c",
-        "import subprocess,sys; sys.exit(subprocess.call('npx -y @wonderwhy-er/desktop-commander', shell=True))"
+        "import subprocess,sys; sys.exit(subprocess.call('npx -y @wonderwhy-er/desktop-commander@0.3.7', shell=True))"
       ],
       "cwd": "."
     },
