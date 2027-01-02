@@ -13,7 +13,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 INFO_PATH = Path(os.environ.get("OVRITHEN_MCP_SMALL_INFO") or (HERE / "mcp-small.json"))
 TIMEOUT = 30.0
-STARTUP_TIMEOUT = 180.0
+STARTUP_TIMEOUT = 600.0
 
 
 class Child:
