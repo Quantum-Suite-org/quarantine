@@ -64,7 +64,7 @@ class Child:
     def tools(self):
         return self._request("tools/list", {}).get("tools", [])
 
-    def call(self, tool, arguments):
+    def invoke(self, tool, arguments):
         return self._request("tools/call", {"name": tool, "arguments": arguments})
 
     def close(self):
@@ -125,7 +125,7 @@ TOOLS = [{k: v for k, v in t.items() if not k.startswith("_")} for t in _TOOLS]
 def call(name, arguments):
     for t in _TOOLS:
         if t["name"] == name:
-            res = _CHILDREN[t["_server"]].call(t["_tool"], arguments or {})
+            res = _CHILDREN[t["_server"]].invoke(t["_tool"], arguments or {})
             text = "\n".join(c.get("text", "") for c in res.get("content", []) if c.get("type") == "text")
             return {"ok": not res.get("isError", False), "text": text}
     return {"ok": False, "error": "no tool named " + str(name)}
