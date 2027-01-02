@@ -115,6 +115,8 @@ jobs:
           # installed above; npx-started servers fetch their own packages on first run.
           PY=python
           if [ -x .depvenv/Scripts/python.exe ]; then PY="$PWD/.depvenv/Scripts/python.exe"; fi
+          # python-started servers use the package's own python, where their pip packages were installed
+          export OVRITHEN_PACKAGE_PYTHON="$PY"
           curl -sfL -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/Quantum-Suite-org/ovrithen-user-content/contents/tools/connectivity_check.py" -o connectivity_check.py
           test -s connectivity_check.py
           mapfile -t files < <(find . -path ./qlint-src -prune -o -name 'ovrithen-connector-mcp-*.py' -print)
