@@ -2,6 +2,7 @@ name: falcon-check
 
 # The GitHub check for Falcon Hub uploads. It runs on every upload branch. The job is named falcon-check, and Falcon reads
 # its result from the check run on the branch head. The job fails if Microsoft Security DevOps or CodeQL finds anything.
+# Both jobs run on Windows: Falcon MCP servers run on the user's Windows machine, so the checks run where they will run.
 # This repository is public, so GitHub Actions and code scanning are free here.
 on:
   push:
@@ -17,10 +18,14 @@ concurrency:
   group: falcon-check-${{ github.ref }}
   cancel-in-progress: true
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   falcon-check:
     name: falcon-check
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     timeout-minutes: 20
     steps:
       - name: Check out the upload
@@ -35,7 +40,7 @@ jobs:
         run: |
           f="${{ steps.msdo.outputs.sarifFile }}"
           if [ -z "$f" ] || [ ! -f "$f" ]; then echo "no SARIF report was produced"; exit 1; fi
-          n=$(jq '[.runs[]?.results[]?] | length' "$f")
+          n=$(python -c "import json,sys; d=json.load(open(sys.argv[1])); print(sum(len(r.get('results',[])) for r in d.get('runs',[])))" "$f")
           echo "Microsoft Security DevOps findings: $n"
           test "$n" -eq 0
 
@@ -60,7 +65,7 @@ jobs:
 
   connector-rules:
     name: connector-rules
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     timeout-minutes: 30
     steps:
       - name: Check out the upload
@@ -84,7 +89,7 @@ jobs:
 
       - name: Lint every connector file with qlint
         run: |
-          bin="$PWD/qlint-src/target/release/qlint"
+          bin="$PWD/qlint-src/target/release/qlint.exe"
           mapfile -t files < <(find . -path ./qlint-src -prune -o -name 'ovrithen-connector-mcp-*.py' -print)
           if [ ${#files[@]} -eq 0 ]; then echo "no connector file in this upload"; exit 0; fi
           for f in "${files[@]}"; do
@@ -95,18 +100,19 @@ jobs:
       - name: Install the connector's own dependencies (python and npm) for the check
         run: |
           dep=$(find . -path ./qlint-src -prune -o -name 'dependencies.ovrithen-package' -print | head -n1)
-          python3 -m venv .depvenv
+          python -m venv .depvenv
           if [ -n "$dep" ]; then
-            mapfile -t pyp < <(python3 -c "import json,sys; d=json.load(open(sys.argv[1])); [print(p) for p in d.get('python',{}).get('packages',[])]" "$dep")
-            if [ ${#pyp[@]} -gt 0 ]; then .depvenv/bin/pip install "${pyp[@]}"; fi
-            mapfile -t npmp < <(python3 -c "import json,sys; d=json.load(open(sys.argv[1])); [print(p) for p in d.get('npm',{}).get('packages',[])]" "$dep")
-            if [ ${#npmp[@]} -gt 0 ]; then npm install --prefix .depvenv "${npmp[@]}"; fi
+            mapfile -t pyp < <(python -c "import json,sys; d=json.load(open(sys.argv[1])); [print(p) for p in d.get('python',{}).get('packages',[])]" "$dep")
+            if [ ${#pyp[@]} -gt 0 ]; then .depvenv/Scripts/pip install "${pyp[@]}"; fi
+            mapfile -t npmp < <(python -c "import json,sys; d=json.load(open(sys.argv[1])); [print(p) for p in d.get('npm',{}).get('packages',[])]" "$dep")
+            if [ ${#npmp[@]} -gt 0 ]; then npm install --ignore-scripts --prefix .depvenv "${npmp[@]}"; fi
           fi
+
       - name: Check the connector works as an MCP server
         run: |
           if find . -path ./qlint-src -prune -o -name mcp-small.json -print | grep -q .; then echo "mcp-small: connectivity is checked after the build"; exit 0; fi
-          PY=python3
-          if [ -x .depvenv/bin/python ]; then PY="$PWD/.depvenv/bin/python"; fi
+          PY=python
+          if [ -x .depvenv/Scripts/python.exe ]; then PY="$PWD/.depvenv/Scripts/python.exe"; fi
           curl -sfL -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/Quantum-Suite-org/ovrithen-user-content/contents/tools/connectivity_check.py" -o connectivity_check.py
           test -s connectivity_check.py
           mapfile -t files < <(find . -path ./qlint-src -prune -o -name 'ovrithen-connector-mcp-*.py' -print)
