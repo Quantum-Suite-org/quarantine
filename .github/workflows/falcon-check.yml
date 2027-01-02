@@ -1,9 +1,12 @@
 name: falcon-check
 
-# The GitHub check for Falcon Hub uploads. It runs on every upload branch. The job is named falcon-check, and Falcon reads
-# its result from the check run on the branch head. The job fails if Microsoft Security DevOps or CodeQL finds anything.
-# Both jobs run on Windows: Falcon MCP servers run on the user's Windows machine, so the checks run where they will run.
+# The GitHub check for Falcon Hub uploads. It runs on every upload branch. The check runs are named falcon-check and
+# connector-rules, and Falcon reads their results from the branch head. Both jobs run on Windows, where the MCP servers run.
 # This repository is public, so GitHub Actions and code scanning are free here.
+#
+# Runner safety: uploaded code is never run in a job that has secrets.
+#   lint       has the qlint secret. It reads the upload's files with qlint and runs no code from the upload.
+#   run-check  has no secrets and read-only permissions. It installs the upload's own dependencies and starts its servers.
 on:
   push:
     branches: ["upload/**"]
@@ -66,7 +69,7 @@ jobs:
   connector-rules:
     name: connector-rules
     runs-on: windows-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
       - name: Check out the upload
         uses: actions/checkout@v4
@@ -87,7 +90,7 @@ jobs:
           curl -sfL -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/Quantum-Suite-org/ovrithen-user-content/contents/rules/connector.qlr" -o rules/falcon/connector.qlr
           test -s rules/falcon/connector.qlr
 
-      - name: Lint every connector file with qlint
+      - name: Lint every connector file with qlint (reads the files; runs nothing from the upload)
         run: |
           bin="$PWD/qlint-src/target/release/qlint.exe"
           mapfile -t files < <(find . -path ./qlint-src -prune -o -name 'ovrithen-connector-mcp-*.py' -print)
@@ -97,13 +100,27 @@ jobs:
             "$bin" lint --no-builtin --rules rules/falcon/connector.qlr "$f"
           done
 
-      - name: Install the connector's own dependencies (python and npm) for the check
+  run-check:
+    name: connector-run
+    needs: connector-rules
+    runs-on: windows-latest
+    timeout-minutes: 60
+    # No secrets on this job, and read-only permissions. It runs the upload's own dependencies and servers.
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the upload
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install the upload's own dependencies (python and npm), scripts off
         run: |
-          dep=$(find . -path ./qlint-src -prune -o -name 'dependencies.ovrithen-package' -print | head -n1)
+          dep=$(find . -name 'dependencies.ovrithen-package' -print | head -n1)
           python -m venv .depvenv
           if [ -n "$dep" ]; then
             mapfile -t pyp < <(python -c "import json,sys; d=json.load(open(sys.argv[1])); [print(p) for p in d.get('python',{}).get('packages',[])]" "$dep")
-            if [ ${#pyp[@]} -gt 0 ]; then .depvenv/Scripts/pip install "${pyp[@]}"; fi
+            if [ ${#pyp[@]} -gt 0 ]; then .depvenv/Scripts/pip install --only-binary :all: "${pyp[@]}"; fi
             mapfile -t npmp < <(python -c "import json,sys; d=json.load(open(sys.argv[1])); [print(p) for p in d.get('npm',{}).get('packages',[])]" "$dep")
             if [ ${#npmp[@]} -gt 0 ]; then npm install --ignore-scripts --prefix .depvenv "${npmp[@]}"; fi
           fi
@@ -111,17 +128,15 @@ jobs:
       - name: "Check the connector works as an MCP server (mcp-small: every server together)"
         run: |
           # An mcp-small package is checked as a whole: the connector starts every server it names, and the check
-          # lists and calls their tools through the connector, the way a host would. The servers' dependencies were
-          # installed above; npx-started servers fetch their own packages on first run.
+          # lists and calls their tools through the connector, the way a host would.
           PY=python
           if [ -x .depvenv/Scripts/python.exe ]; then PY="$PWD/.depvenv/Scripts/python.exe"; fi
           # python-started servers use the package's own python, where their pip packages were installed
           export OVRITHEN_PACKAGE_PYTHON="$PY"
           curl -sfL -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/Quantum-Suite-org/ovrithen-user-content/contents/tools/connectivity_check.py" -o connectivity_check.py
           test -s connectivity_check.py
-          mapfile -t files < <(find . -path ./qlint-src -prune -o -name 'ovrithen-connector-mcp-*.py' -print)
+          mapfile -t files < <(find . -name 'ovrithen-connector-mcp-*.py' -print)
           if [ ${#files[@]} -eq 0 ]; then echo "no connector file in this upload"; exit 0; fi
           for f in "${files[@]}"; do
             "$PY" connectivity_check.py "$f"
           done
-
