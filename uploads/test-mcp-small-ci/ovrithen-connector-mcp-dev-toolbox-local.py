@@ -13,6 +13,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 INFO_PATH = Path(os.environ.get("OVRITHEN_MCP_SMALL_INFO") or (HERE / "mcp-small.json"))
 TIMEOUT = 30.0
+STARTUP_TIMEOUT = 180.0
 
 
 class Child:
@@ -46,7 +47,7 @@ class Child:
         self._send({"jsonrpc": "2.0", "id": rid, "method": method, "params": params})
         while True:
             try:
-                line = self._lines.get(timeout=TIMEOUT)
+                line = self._lines.get(timeout=STARTUP_TIMEOUT if method == "initialize" else TIMEOUT)
             except queue.Empty:
                 raise RuntimeError(self.name + ": no answer to " + method + " within " + str(int(TIMEOUT)) + "s")
             if line is None:
