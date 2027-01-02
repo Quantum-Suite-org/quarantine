@@ -108,7 +108,7 @@ jobs:
             if [ ${#npmp[@]} -gt 0 ]; then npm install --ignore-scripts --prefix .depvenv "${npmp[@]}"; fi
           fi
 
-      - name: Check the connector works as an MCP server (mcp-small: every server together)
+      - name: "Check the connector works as an MCP server (mcp-small: every server together)"
         run: |
           # An mcp-small package is checked as a whole: the connector starts every server it names, and the check
           # lists and calls their tools through the connector, the way a host would. The servers' dependencies were
